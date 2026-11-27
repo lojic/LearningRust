@@ -1,4 +1,28 @@
-use advent::{parse, positive_ints, trunc};
+use advent::{grid_to_hash, grid_to_hash_default, parse, positive_ints, trunc};
+use num::Complex;
+use std::collections::HashSet;
+
+#[test]
+fn test_grid_to_hash() {
+    // ..#...#.
+    // ...#....
+    // .#.....#
+    // ##...#..
+    let lines = vec!["..#...#.", "...#....", ".#.....#", "##...#.."];
+    let hsh = grid_to_hash_default(&lines);
+    let st: HashSet<Complex<i32>> = hsh.keys().copied().collect();
+
+    assert_eq!(st.len(), 32); // entire 8 x 4 grid
+    assert!(st.contains(&Complex::new(2, 2)));
+    assert!(hsh[&Complex::new(3, 1)] == '#');
+
+    let hsh = grid_to_hash(&lines, |col| col == '#', |c| c, |_| true, |s| s.to_string());
+    let keys = hsh.keys();
+
+    assert_eq!(keys.len(), 8);
+    assert!(hsh.contains_key(&Complex::new(1, 2)));
+    assert!(!hsh.contains_key(&Complex::new(2, 1)));
+}
 
 #[test]
 fn test_parse_lines() {
